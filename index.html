@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <title>Frontend Quiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #eef2ff, #f8fafc);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+    }
+
+    .quiz-container {
+      width: 100%;
+      max-width: 620px;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+      padding: 32px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .progress {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-bar span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+      transition: width 0.35s ease;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin-bottom: 24px;
+    }
+
+    .answers label {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      border: 2px solid #e5e7eb;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .answers label:hover {
+      background: #eef2ff;
+      border-color: var(--primary);
+    }
+
+    .answers label.selected {
+      background: #eef2ff;
+      border-color: var(--primary);
+    }
+
+    .answers label.disabled {
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .result {
+      text-align: center;
+    }
+
+    .result h2 {
+      font-size: 26px;
+    }
+
+    .score {
+      font-size: 48px;
+      font-weight: bold;
+      color: var(--primary);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="quiz-container">
+
+  <div class="progress">
+    Klausimas <span id="current">1</span> / <span id="total">20</span>
+  </div>
+
+  <div class="progress-bar">
+    <span id="progress"></span>
+  </div>
+
+  <div id="quiz">
+    <h2 id="question"></h2>
+    <div class="answers" id="answers"></div>
+  </div>
+
+  <div class="result" id="result" style="display:none">
+    <h2>🎉 Testas baigtas!</h2>
+    <div class="score" id="score"></div>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    question: "Kuri HTML versija yra naudojama šiuo metu?",
+    answers: [
+      { text: "HTML 2", correct: false },
+      { text: "HTML 5", correct: true },
+      { text: "HTML 7", correct: false },
+      { text: "HTML 3", correct: false }
+    ]
+  },
+  {
+    question: "Kokį HTML semantinį elementą parinktumėte tinklapio naujienai aprašyti?",
+    answers: [
+      { text: "<news>", correct: false },
+      { text: "<article>", correct: true },
+      { text: "<section>", correct: false },
+      { text: "<main>", correct: false }
+    ]
+  },
+  {
+    question: "Kokią display reikšmę turi HTML a elementas pagal nutylėjimą?",
+    answers: [
+      { text: "inline", correct: true },
+      { text: "block", correct: false },
+      { text: "inline-block", correct: false },
+      { text: "table", correct: false }
+    ]
+  },
+  {
+    question: "Kuris selektorius yra teisingas norint stilių taikyti tik pdf failams?",
+    answers: [
+      { text: "a[href >='.pdf']", correct: false },
+      { text: "a[href$='.pdf']", correct: true },
+      { text: "a[href only ='.pdf']", correct: false },
+      { text: "a[href='.pdf']", correct: false }
+    ]
+  },
+  {
+    question: "Kokią klasę reikia priskirti HTML blokui, kad jis Bootstrap grid'e užimtų 5 stulpelius praleidžiant vieną stulpelį?",
+    answers: [
+      { text: ".columns-5-offset-1", correct: false },
+      { text: ".col-sm5-1", correct: false },
+      { text: "col-sm-5 col-sm-offset-1", correct: true },
+      { text: ".col-sm-5 .col-offset-1", correct: false }
+    ]
+  },
+  {
+    question: "Kaip kintamajam antraste pakeisti fono spalvą naudojant JavaScript?",
+    answers: [
+      { text: "antraste.style.background-color = 'tomato';", correct: false },
+      { text: "antraste.style.backgroundColor = 'tomato';", correct: true },
+      { text: "antraste.css.background-color= 'tomato';", correct: false },
+      { text: "Teisingo atsakymo nėra", correct: false }
+    ]
+  },
+  {
+    question: "Kaip importuoti išorinį scss failą?",
+    answers: [
+      { text: "@include isorinis_failas", correct: false },
+      { text: "@add isorinis_failas", correct: false },
+      { text: "@import isorinis_failas", correct: true },
+      { text: "Nėra teisingo varianto", correct: false }
+    ]
+  },
+  {
+    question: "Kaip SCSS aprašyti a:hover?",
+    answers: [
+      { text: "extend a:hover", correct: false },
+      { text: "into a:hover", correct: false },
+      { text: "&:hover", correct: true },
+      { text: "@:hover", correct: false }
+    ]
+  },
+  {
+    question: "Kuris iš sąrašo nėra preprocesorius?",
+    answers: [
+      { text: "Ruby", correct: true },
+      { text: "SASS", correct: false },
+      { text: "LESS", correct: false },
+      { text: "Stylus", correct: false }
+    ]
+  },
+  {
+    question: "Kaip paslėpti header naudojant jQuery?",
+    answers: [
+      { text: "$('header').diplayNone();", correct: false },
+      { text: "$('header').hide();", correct: true },
+      { text: "$('header').hideIt();", correct: false },
+      { text: "Nėra teisingo atsakymo", correct: false }
+    ]
+  },
+  {
+    question: "Kokią template sistemą naudoja Drupal 8?",
+    answers: [
+      { text: "HTML", correct: false },
+      { text: "Smarty", correct: false },
+      { text: "Twig", correct: true },
+      { text: "PHP", correct: false }
+    ]
+  },
+  {
+    question: "Kuo skiriasi let nuo var?",
+    answers: [
+      { text: "Nesiskiria", correct: false },
+      { text: "let – blokinis, var – funkcijos", correct: true },
+      { text: "Skirti tipams", correct: false },
+      { text: "Nėra skirtumo", correct: false }
+    ]
+  },
+  {
+    question: "Kam naudojamas 'use strict'?",
+    answers: [
+      { text: "Visi atsakymai teisingi", correct: true },
+      { text: "Nieko nekeičia", correct: false },
+      { text: "Išjungia JS", correct: false },
+      { text: "Tik ES6", correct: false }
+    ]
+  },
+  {
+    question: "Kodėl CSS vadinami pakopiniais stiliais?",
+    answers: [
+      { text: "Nes kodas rašomas pakopomis", correct: false },
+      { text: "Nusako taisyklių prioritetą", correct: true },
+      { text: "Naudojamas !important", correct: false },
+      { text: "Teisingo nėra", correct: false }
+    ]
+  },
+  {
+    question: "Koks metodas grąžina masyvo ilgį?",
+    answers: [
+      { text: "count()", correct: false },
+      { text: "length", correct: true },
+      { text: "valueOf()", correct: false },
+      { text: "Nėra", correct: false }
+    ]
+  },
+  {
+    question: "Kiek laiko saugomi duomenys localStorage?",
+    answers: [
+      { text: "Iki refresh", correct: false },
+      { text: "1 dieną", correct: false },
+      { text: "1 mėnesį", correct: false },
+      { text: "Neturi galiojimo", correct: true }
+    ]
+  },
+  {
+    question: "Ką išves ++kiekis, jei kiekis=12?",
+    answers: [
+      { text: "12", correct: false },
+      { text: "13", correct: true },
+      { text: "undefined", correct: false },
+      { text: "Nieko", correct: false }
+    ]
+  },
+  {
+    question: "Koks metodas konvertuoja string į masyvą?",
+    answers: [
+      { text: "shift()", correct: false },
+      { text: "pop()", correct: false },
+      { text: "splice()", correct: false },
+      { text: "split()", correct: true }
+    ]
+  },
+  {
+    question: "Ką atspausdins funkcija su vardu Jonas?",
+    answers: [
+      { text: "Jonas", correct: true },
+      { text: "vardas", correct: false },
+      { text: "undefined", correct: false },
+      { text: "nieko", correct: false }
+    ]
+  },
+  {
+    question: "Kaip apibrėžiamas SASS kintamasis?",
+    answers: [
+      { text: "let spalva", correct: false },
+      { text: "$spalva", correct: true },
+      { text: "const spalva", correct: false },
+      { text: "spalva()", correct: false }
+    ]
+  }
+];
+
+let index = 0;
+let score = 0;
+
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const progressEl = document.getElementById("progress");
+const currentEl = document.getElementById("current");
+const resultEl = document.getElementById("result");
+const quizEl = document.getElementById("quiz");
+const scoreEl = document.getElementById("score");
+
+function loadQuestion() {
+  const q = questions[index];
+  questionEl.textContent = q.question;
+  answersEl.innerHTML = "";
+
+  currentEl.textContent = index + 1;
+  progressEl.style.width = (index / questions.length) * 100 + "%";
+
+  q.answers.forEach(a => {
+    const label = document.createElement("label");
+    label.textContent = a.text;
+
+    label.onclick = () => {
+      label.classList.add("selected");
+      answersEl.querySelectorAll("label").forEach(l => l.classList.add("disabled"));
+      if (a.correct) score++;
+
+      setTimeout(() => {
+        index++;
+        index < questions.length ? loadQuestion() : showResult();
+      }, 400);
+    };
+
+    answersEl.appendChild(label);
+  });
+}
+
+function showResult() {
+  quizEl.style.display = "none";
+  resultEl.style.display = "block";
+  progressEl.style.width = "100%";
+  scoreEl.textContent = `${score} / ${questions.length}`;
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
